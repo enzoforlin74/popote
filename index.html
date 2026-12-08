@@ -338,29 +338,31 @@ html,body{overflow-x:clip!important}
 .week129clip{position:fixed;overflow:hidden;pointer-events:none;z-index:20;contain:strict}
 .week129clip *{pointer-events:none!important}
 #view.week129moving{overflow-x:clip;overflow-anchor:none}
-.week64 .row>b{min-width:0;text-align:center}
+.week64 .row>b{min-width:0;text-align:center;touch-action:pan-y;user-select:none;flex:1}.week129clip{background:transparent}
 </style><script>
 let cleanup129=()=>{};
 function shift129(n){
  cleanup129();
- const v=$('view'), oldDays=[...v.querySelectorAll(':scope > .day64')], oldDate=v.querySelector('.week64 .row>b');
- if(tab!==0||!oldDays.length||!oldDate||!Element.prototype.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){offset+=n;render();return;}
- const direction=n>0?1:-1, duration=350, easing='cubic-bezier(.25,.65,.25,1)', layers=[], animations=[];
- const vr=v.getBoundingClientRect(), dr=oldDate.getBoundingClientRect(), first=oldDays[0].getBoundingClientRect(), last=oldDays.at(-1).getBoundingClientRect();
- function layer(x,y,w,h){const el=document.createElement('div');el.className='week129clip';el.inert=true;el.setAttribute('aria-hidden','true');Object.assign(el.style,{left:x+'px',top:y+'px',width:w+'px',height:Math.max(0,h)+'px'});document.body.append(el);layers.push(el);return el;}
- function snapshot(el,host,x,y){const r=el.getBoundingClientRect(),c=el.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));el.querySelectorAll('select').forEach((e,i)=>{const t=c.querySelectorAll('select')[i];if(t)t.selectedIndex=e.selectedIndex});Object.assign(c.style,{position:'absolute',left:r.left-x+'px',top:r.top-y+'px',width:r.width+'px',height:r.height+'px',boxSizing:'border-box',margin:'0'});host.append(c);return c;}
- const top=Math.max(0,first.top), bottom=Math.min(innerHeight,last.bottom), w=vr.width;
- const outgoing=layer(vr.left,top,w,bottom-top);oldDays.forEach(el=>snapshot(el,outgoing,vr.left,top));
- const dateLayer=layer(dr.left,dr.top,dr.width,dr.height), oldLabel=snapshot(oldDate,dateLayer,dr.left,dr.top);const cs=getComputedStyle(oldDate);Object.assign(oldLabel.style,{fontFamily:cs.fontFamily,fontSize:cs.fontSize,fontWeight:cs.fontWeight,lineHeight:cs.lineHeight,color:cs.color,textAlign:'center',letterSpacing:cs.letterSpacing});
- offset+=n;render();v.classList.add('week129moving');
- const newDays=[...v.querySelectorAll(':scope > .day64')], newDate=v.querySelector('.week64 .row>b');
- const options={duration,easing,fill:'none'};
- function animate(el,from,to){if(el)animations.push(el.animate([{transform:`translateX(${from}px)`},{transform:`translateX(${to}px)`}],options));}
- // Move snapshots, not their clipping windows; keep the fixed navigation outside every animated layer.
- [...outgoing.children].forEach(el=>animate(el,0,-direction*w));newDays.forEach(el=>animate(el,direction*w,0));
- animate(oldLabel,0,-direction*dr.width);
- if(newDate){const r=newDate.getBoundingClientRect(), clip=document.createElement('span');clip.style.cssText='display:block;overflow:hidden;min-width:0;text-align:center';newDate.before(clip);clip.append(newDate);newDate.style.display='block';animate(newDate,direction*r.width,0);}
- let timer;function finish(){clearTimeout(timer);animations.forEach(a=>a.cancel());layers.forEach(el=>el.remove());v.classList.remove('week129moving');window.removeEventListener('scroll',finish);window.removeEventListener('resize',finish);cleanup129=()=>{};}
- cleanup129=finish;timer=setTimeout(finish,duration+30);window.addEventListener('scroll',finish,{passive:true});window.addEventListener('resize',finish,{passive:true});
+ const v=$('view'), days=()=>[...v.querySelectorAll(':scope > .day64')], label=()=>v.querySelector('.week64 .row>b');
+ const old=days(), oldLabel=label();
+ if(tab!==0||!old.length||!oldLabel||!Element.prototype.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){offset+=n;render();return;}
+ const dir=n>0?1:-1, duration=350, easing='cubic-bezier(.25,.65,.25,1)', layers=[], animations=[], hidden=[];
+ const vr=v.getBoundingClientRect(), dr=oldLabel.getBoundingClientRect();
+ function layer(r){const e=document.createElement('div');e.className='week129clip';e.inert=true;e.setAttribute('aria-hidden','true');Object.assign(e.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:Math.max(0,r.height)+'px'});document.body.append(e);layers.push(e);return e;}
+ function snapshot(el,host,r){const b=el.getBoundingClientRect(),c=el.cloneNode(true),cs=getComputedStyle(el);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));Object.assign(c.style,{position:'absolute',left:b.left-r.left+'px',top:b.top-r.top+'px',width:b.width+'px',height:b.height+'px',boxSizing:'border-box',margin:'0',fontFamily:cs.fontFamily,fontSize:cs.fontSize,fontWeight:cs.fontWeight,lineHeight:cs.lineHeight,color:cs.color,letterSpacing:cs.letterSpacing,textAlign:cs.textAlign});host.append(c);return c;}
+ const top=Math.max(0,old[0].getBoundingClientRect().top), bottom=Math.min(innerHeight,old.at(-1).getBoundingClientRect().bottom), r={left:vr.left,top,width:vr.width,height:Math.max(0,bottom-top)};
+ const bodyLayer=layer(r), dateLayer=layer(dr), outgoing=old.map(e=>snapshot(e,bodyLayer,r)), outDate=snapshot(oldLabel,dateLayer,dr);
+ offset+=n;render();
+ const incoming=days(), newLabel=label();
+ // Keep real elements in their original layout; animate only inert copies.
+ function hide(e){hidden.push([e,e.style.visibility]);e.style.visibility='hidden';}
+ function motion(e,a,b){animations.push(e.animate([{transform:`translate3d(${a}px,0,0)`},{transform:`translate3d(${b}px,0,0)`}],{duration,easing,fill:'both'}));}
+ incoming.forEach(e=>{const c=snapshot(e,bodyLayer,r);hide(e);motion(c,dir*r.width,0);});
+ outgoing.forEach(e=>motion(e,0,-dir*r.width));
+ if(newLabel){const nr=newLabel.getBoundingClientRect();const c=snapshot(newLabel,dateLayer,dr);c.style.left='0';c.style.width=dr.width+'px';hide(newLabel);motion(c,dir*dr.width,0);}
+ motion(outDate,0,-dir*dr.width);
+ let timer,finished=false;function finish(){if(finished)return;finished=true;clearTimeout(timer);hidden.forEach(([e,val])=>e.style.visibility=val);layers.forEach(e=>e.remove());animations.forEach(a=>a.cancel());window.removeEventListener('scroll',finish);window.removeEventListener('resize',finish);cleanup129=()=>{};}
+ cleanup129=finish;timer=setTimeout(finish,duration+20);window.addEventListener('scroll',finish,{passive:true});window.addEventListener('resize',finish,{passive:true});
 }
+(()=>{const original=render;render=function(){cleanup129();original();};let gesture=null;const v=$('view');v.addEventListener('pointerdown',e=>{const el=e.target.closest('.week64 .row>b');if(!el||!e.isPrimary||e.button!==0)return;gesture={id:e.pointerId,x:e.clientX,y:e.clientY};el.setPointerCapture?.(e.pointerId);});v.addEventListener('pointercancel',()=>gesture=null);v.addEventListener('pointerup',e=>{if(!gesture||gesture.id!==e.pointerId)return;const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;gesture=null;if(Math.abs(dx)>=35&&Math.abs(dx)>Math.abs(dy)*1.4)shift129(dx<0?1:-1);});})();
 </script>
