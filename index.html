@@ -404,7 +404,7 @@ function returnToday133(){cleanup129();if(offset!==0){shift129(-offset);}else{ma
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
  let lastPulse=0, motion=null;
  function pulse(ms){if(reduced()||document.hidden||Date.now()-lastPulse<250)return;try{if(navigator.vibrate){navigator.vibrate(ms);lastPulse=Date.now();}}catch(e){}}
- const oldBurst=burst67;burst67=function(kind,...args){const result=oldBurst.call(this,kind,...args);const ms=({remove:9,check:7,meal:8,add:5,batch:5})[kind];if(ms)pulse(ms);return result;};
+ const oldBurst=burst67;burst67=function(kind,...args){const result=oldBurst.call(this,kind,...args);const ms=({remove:9,check:7,meal:8,add:15,batch:15})[kind];if(ms)pulse(ms);return result;};
  const oldGo=go;let transition=null, requested=tab;
  go=function(t){if(t===requested&&t===tab)return oldGo(t);requested=t;motion?.cancel();motion=null;if(transition){transition.skipTransition();transition=null;}if(reduced()||t===tab)return oldGo(t);
  const direction=t>tab?1:-1,v=$('view');
