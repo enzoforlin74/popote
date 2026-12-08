@@ -407,8 +407,8 @@ function returnToday133(){cleanup129();if(offset!==0){shift129(-offset);}else{ma
  const checkPulse=7;let quantityAction=false;
  for(const name of ['changeQty65','rayQty112']){const original=window[name];if(typeof original!=='function')continue;window[name]=function(...args){const previous=quantityAction;quantityAction=true;try{return original.apply(this,args)}finally{quantityAction=previous}};}
  const oldBurst=burst67;burst67=function(kind,...args){const result=oldBurst.call(this,kind,...args);const ms=quantityAction&&kind==='remove'?checkPulse:({remove:9,check:checkPulse,meal:8,add:checkPulse,batchUpdate:checkPulse})[kind];if(ms)pulse(ms);return result;};
- document.addEventListener('change',e=>{if(e.target.matches('#pick input[name="ingredient"][type="checkbox"]')&&e.target.checked)pulse(checkPulse)},true);
- const oldTogglePick=togglePick;togglePick=function(...args){const adding=!!document.querySelector('#pick input[name="ingredient"]:not(:checked)');const result=oldTogglePick.apply(this,args);if(adding)pulse(checkPulse);return result;};
+ document.addEventListener('change',e=>{if(e.target.matches('#pick input[name="ingredient"][type="checkbox"]'))pulse(checkPulse)},true);
+ const oldTogglePick=togglePick;togglePick=function(...args){const result=oldTogglePick.apply(this,args);pulse(checkPulse);return result;};
  const oldGo=go;let transition=null, requested=tab;
  go=function(t){if(t===requested&&t===tab)return oldGo(t);requested=t;motion?.cancel();motion=null;if(transition){transition.skipTransition();transition=null;}if(reduced()||t===tab)return oldGo(t);
  const direction=t>tab?1:-1,v=$('view');
@@ -418,19 +418,19 @@ function returnToday133(){cleanup129();if(offset!==0){shift129(-offset);}else{ma
    const current=document.startViewTransition(()=>{if(requested===t)oldGo(t);});transition=current;
    current.ready.catch(()=>{});current.finished.catch(()=>{}).finally(()=>{if(transition===current){transition=null;v.classList.remove('tabCapture139');}});return;
  }
- const result=oldGo(t);if(Element.prototype.animate){motion=v.animate([{opacity:.88,transform:`translate3d(${direction*8}px,0,0)`},{opacity:1,transform:'translate3d(0,0,0)'}],{duration:520,easing:'cubic-bezier(.2,.7,.25,1)'});}return result;
+ const result=oldGo(t);if(Element.prototype.animate){motion=v.animate([{transform:`translate3d(${direction*24}px,0,0)`},{transform:'translate3d(0,0,0)'}],{duration:420,easing:'cubic-bezier(.25,.8,.25,1)'});}return result;
  };
 })();
 </script>
 
 <style>
 #view.tabCapture139{view-transition-name:popote-tab}
-::view-transition-group(popote-tab){animation-duration:520ms;animation-timing-function:cubic-bezier(.2,.7,.25,1)}
+::view-transition-group(popote-tab){animation-duration:420ms;animation-timing-function:cubic-bezier(.25,.8,.25,1)}
 ::view-transition-old(root){animation:none;opacity:0}::view-transition-new(root){animation:none}
-::view-transition-old(popote-tab){animation:tabOut139 520ms cubic-bezier(.2,.7,.25,1) both;mix-blend-mode:normal}
-::view-transition-new(popote-tab){animation:tabIn139 520ms cubic-bezier(.2,.7,.25,1) both;mix-blend-mode:normal}
-::view-transition-image-pair(popote-tab){isolation:isolate}
-@keyframes tabOut139{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(calc(-8px * var(--tabDirection139,1)))}}
-@keyframes tabIn139{from{opacity:0;transform:translateX(calc(8px * var(--tabDirection139,1)))}to{opacity:1;transform:translateX(0)}}
+::view-transition-old(popote-tab){animation:tabOut139 420ms cubic-bezier(.25,.8,.25,1) both;mix-blend-mode:normal}
+::view-transition-new(popote-tab){animation:tabIn139 420ms cubic-bezier(.25,.8,.25,1) both;mix-blend-mode:normal}
+::view-transition-image-pair(popote-tab){isolation:isolate;overflow:clip}::view-transition-group(popote-tab){animation:none}::view-transition-old(popote-tab),::view-transition-new(popote-tab){height:auto;object-fit:contain;object-position:top}
+@keyframes tabOut139{from{opacity:1;transform:translateX(0)}to{opacity:1;transform:translateX(calc(-100% * var(--tabDirection139,1)))}}
+@keyframes tabIn139{from{opacity:1;transform:translateX(calc(100% * var(--tabDirection139,1)))}to{opacity:1;transform:translateX(0)}}
 </style>
 <style>html:has(#view.tabCapture139) #nav{view-transition-name:popote-nav}html:has(#view.tabCapture139) header{view-transition-name:popote-header}::view-transition-group(popote-nav),::view-transition-group(popote-header){animation:none;z-index:10}::view-transition-old(popote-nav),::view-transition-old(popote-header){animation:none;opacity:0}::view-transition-new(popote-nav),::view-transition-new(popote-header){animation:none}</style>
