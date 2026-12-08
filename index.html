@@ -338,7 +338,7 @@ html,body{overflow-x:clip!important}
 .week129clip{position:fixed;overflow:hidden;pointer-events:none;z-index:20;contain:strict}
 .week129clip *{pointer-events:none!important}
 #view.week129moving{overflow-x:clip;overflow-anchor:none}
-.week64 .row>b{min-width:0;text-align:center;touch-action:pan-y;user-select:none;flex:1}.week129clip{background:transparent}
+.week64 .row>b{min-width:0;text-align:center;touch-action:pan-y;user-select:none;flex:1}.week129clip{background:transparent}html.week131moving,html.week131moving body{overflow-anchor:none!important}.week129clip{isolation:isolate}.week64 .row>b{-webkit-tap-highlight-color:transparent}
 </style><script>
 let cleanup129=()=>{};
 function shift129(n){
@@ -348,12 +348,14 @@ function shift129(n){
  if(tab!==0||!old.length||!oldLabel||!Element.prototype.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){offset+=n;render();return;}
  const dir=n>0?1:-1, duration=350, easing='cubic-bezier(.25,.65,.25,1)', layers=[], animations=[], hidden=[];
  const vr=v.getBoundingClientRect(), dr=oldLabel.getBoundingClientRect();
+ const previousMin=v.style.minHeight;v.style.minHeight=vr.height+'px';document.documentElement.classList.add('week131moving');
  function layer(r){const e=document.createElement('div');e.className='week129clip';e.inert=true;e.setAttribute('aria-hidden','true');Object.assign(e.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:Math.max(0,r.height)+'px'});document.body.append(e);layers.push(e);return e;}
- function snapshot(el,host,r){const b=el.getBoundingClientRect(),c=el.cloneNode(true),cs=getComputedStyle(el);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));Object.assign(c.style,{position:'absolute',left:b.left-r.left+'px',top:b.top-r.top+'px',width:b.width+'px',height:b.height+'px',boxSizing:'border-box',margin:'0',fontFamily:cs.fontFamily,fontSize:cs.fontSize,fontWeight:cs.fontWeight,lineHeight:cs.lineHeight,color:cs.color,letterSpacing:cs.letterSpacing,textAlign:cs.textAlign});host.append(c);return c;}
+ function snapshot(el,host,r){const b=el.getBoundingClientRect(),c=el.cloneNode(true),cs=getComputedStyle(el);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));Object.assign(c.style,{position:'absolute',left:b.left-r.left+'px',top:b.top-r.top+'px',width:b.width+'px',height:b.height+'px',boxSizing:'border-box',margin:'0',fontFamily:cs.fontFamily,fontSize:cs.fontSize,fontWeight:cs.fontWeight,lineHeight:cs.lineHeight,color:cs.color,letterSpacing:cs.letterSpacing,textAlign:cs.textAlign});host.append(c);for(const prop of ['border-left-color','border-right-color','border-top-color','border-bottom-color','background-color','border-radius','box-shadow'])c.style.setProperty(prop,cs.getPropertyValue(prop),'important');return c;}
  const top=Math.max(0,old[0].getBoundingClientRect().top), bottom=Math.min(innerHeight,old.at(-1).getBoundingClientRect().bottom), r={left:vr.left,top,width:vr.width,height:Math.max(0,bottom-top)};
  const bodyLayer=layer(r), dateLayer=layer(dr), outgoing=old.map(e=>snapshot(e,bodyLayer,r)), outDate=snapshot(oldLabel,dateLayer,dr);
  offset+=n;render();
  const incoming=days(), newLabel=label();
+ const newBottom=incoming.at(-1)?.getBoundingClientRect().bottom??bottom;bodyLayer.style.height=Math.max(0,Math.min(innerHeight,Math.max(bottom,newBottom))-top)+'px';
  // Keep real elements in their original layout; animate only inert copies.
  function hide(e){hidden.push([e,e.style.visibility]);e.style.visibility='hidden';}
  function motion(e,a,b){animations.push(e.animate([{transform:`translate3d(${a}px,0,0)`},{transform:`translate3d(${b}px,0,0)`}],{duration,easing,fill:'both'}));}
@@ -361,8 +363,13 @@ function shift129(n){
  outgoing.forEach(e=>motion(e,0,-dir*r.width));
  if(newLabel){const nr=newLabel.getBoundingClientRect();const c=snapshot(newLabel,dateLayer,dr);c.style.left='0';c.style.width=dr.width+'px';hide(newLabel);motion(c,dir*dr.width,0);}
  motion(outDate,0,-dir*dr.width);
- let timer,finished=false;function finish(){if(finished)return;finished=true;clearTimeout(timer);hidden.forEach(([e,val])=>e.style.visibility=val);layers.forEach(e=>e.remove());animations.forEach(a=>a.cancel());window.removeEventListener('scroll',finish);window.removeEventListener('resize',finish);cleanup129=()=>{};}
+ let timer,finished=false;function finish(){if(finished)return;finished=true;clearTimeout(timer);hidden.forEach(([e,val])=>e.style.visibility=val);layers.forEach(e=>e.remove());v.style.minHeight=previousMin;document.documentElement.classList.remove('week131moving');animations.forEach(a=>a.cancel());window.removeEventListener('scroll',finish);window.removeEventListener('resize',finish);cleanup129=()=>{};}
  cleanup129=finish;timer=setTimeout(finish,duration+20);window.addEventListener('scroll',finish,{passive:true});window.addEventListener('resize',finish,{passive:true});
 }
 (()=>{const original=render;render=function(){cleanup129();original();};let gesture=null;const v=$('view');v.addEventListener('pointerdown',e=>{const el=e.target.closest('.week64 .row>b');if(!el||!e.isPrimary||e.button!==0)return;gesture={id:e.pointerId,x:e.clientX,y:e.clientY};el.setPointerCapture?.(e.pointerId);});v.addEventListener('pointercancel',()=>gesture=null);v.addEventListener('pointerup',e=>{if(!gesture||gesture.id!==e.pointerId)return;const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;gesture=null;if(Math.abs(dx)>=35&&Math.abs(dx)>Math.abs(dy)*1.4)shift129(dx<0?1:-1);});})();
+</script>
+<style>
+#nav{backface-visibility:hidden;transform:translate3d(-50%,0,0)!important;overflow-anchor:none!important}
+</style><script>
+(()=>{const nav=$('nav');if(nav&&nav.parentElement!==document.body)document.body.append(nav);})();
 </script>
