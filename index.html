@@ -509,3 +509,23 @@ function chooseCart1318(id){const r=data.recipes.find(x=>x.id===id);if(!r)return
 .swipeWrap62 .swipeDelete62{background:rgba(237,98,125,var(--swipeAlpha,0))!important;pointer-events:none}
 .swipeWrap62 .swipeDelete62 svg{opacity:var(--swipeAlpha,0);transform:scale(var(--swipeScale,.65));transform-origin:center}
 </style>
+<style>
+.product6.qtyFlash1323,.ingredient-line.qtyFlash1323{border-radius:13px;padding:7px 10px!important;box-sizing:border-box;gap:8px}
+#pickerRows6 .shoppingSearch1323{display:flex!important;grid-template-columns:none!important;align-items:center;gap:8px;margin:6px 0;background:white;min-height:54px!important}
+#pickerRows6 .shoppingSearch1323 .name6{flex:1;min-width:0}
+#pick .ingredient-line,#directCart1318 .ingredient-line{margin:4px 0}
+</style>
+<script>
+(()=>{
+const animations=new WeakMap();
+function flash(el,d){if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches||!el.animate)return;const previous=animations.get(el);if(previous)previous.cancel();const base=getComputedStyle(el).backgroundColor,color=d>0?'#BDEBD4':'#F7C2C9';const a=el.animate([{backgroundColor:color,offset:0},{backgroundColor:color,offset:1/6},{backgroundColor:base,offset:1}],{duration:480,easing:'linear'});animations.set(el,a);}
+function decorate(){document.querySelectorAll('.product6:has(.qty65),.product6:has([data-rayqty]),#pick .ingredient-line,#directCart1318 .ingredient-line').forEach(el=>el.classList.add('qtyFlash1323'));}
+const observer=new MutationObserver(decorate);observer.observe(document.body,{childList:true,subtree:true});decorate();
+const oldRows=pickerRows;pickerRows=function(){if(pickerMode!=='shopping')return oldRows();const q=$('pickSearch6').value.trim(),host=$('pickerRows6');if(!q){host.innerHTML='';return;}const rows=data.products.map((p,i)=>({p,i})).filter(({p})=>search137(p.name).includes(search137(q))).sort((a,b)=>a.p.name.localeCompare(b.p.name,'fr'));host.innerHTML=rows.map(({p,i})=>`<div class="product6 shoppingSearch1323 qtyFlash1323"><button type="button" class="name6" onclick="rayQty112(${i},1)">${esc(p.name)}</button><div class="rayQty112" data-rayqty="${i}">${rayControls112(i)}</div></div>`).join('')+`<button class="wide6" onclick="newProduct()">+ Créer « ${esc(q)} »</button>`;};
+const oldRay=rayQty112;rayQty112=function(j,d){const p=data.products[j];if(!p)return;const old=data.shopping.find(x=>norm(x.name)===norm(p.name));if(d<0&&!old)return;const result=oldRay(j,d);document.querySelectorAll('[data-rayqty]').forEach(el=>{if(+el.dataset.rayqty===j)flash(el.closest('.product6'),d)});return result;};
+function basketRow(i){return [...document.querySelectorAll('.qty65 button')].find(b=>b.getAttribute('onclick')?.includes('changeQty65('+i+','))?.closest('.product6');}
+const oldQty=changeQty65;changeQty65=function(i,d){const x=data.shopping[i];if(!x)return;const n=norm(x.name),gone=d<0&&quantity65(x)<=1;const result=oldQty(i,d);if(gone){const ghost=[...document.querySelectorAll('.exitVisual114')].at(-1);flash(ghost?.querySelector('.product6'),-1);}else{const j=data.shopping.findIndex(y=>norm(y.name)===n);if(j>=0)flash(basketRow(j),d);}return result;};
+document.addEventListener('change',e=>{if(e.target.matches('#pick input[type=checkbox],#directCart1318 input[type=checkbox]'))flash(e.target.closest('.ingredient-line'),e.target.checked?1:-1);},true);
+const oldToggle=togglePick;togglePick=function(){const inputs=[...document.querySelectorAll('#pick input[type=checkbox]')],before=inputs.map(x=>x.checked);const result=oldToggle();inputs.forEach((x,i)=>{if(x.checked!==before[i])flash(x.closest('.ingredient-line'),x.checked?1:-1)});return result;};
+})();
+</script>
